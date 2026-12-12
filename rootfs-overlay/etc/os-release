@@ -1,0 +1,10 @@
+PRETTY_NAME="Quiddre OS 0.1 (Origin)"
+NAME="Quiddre OS"
+VERSION_ID="0.1"
+VERSION="0.1 (Origin)"
+VERSION_CODENAME=origin
+ID=quiddre
+ID_LIKE=debian
+HOME_URL="https://quiddre.os"
+SUPPORT_URL="https://quiddre.os/help"
+BUG_REPORT_URL="https://quiddre.os/issues"

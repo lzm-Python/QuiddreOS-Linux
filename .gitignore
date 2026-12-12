@@ -1,0 +1,16 @@
+# 成品镜像与虚拟磁盘（不入库）
+*.iso
+*.squashfs
+*.vmdk
+*.vmem
+*.vmss
+*.vmsn
+*.nvram
+*.scoreboard
+*.vmxf
+*.lck/
+
+# 敏感账户文件（口令哈希不入库）
+etc/shadow
+etc/passwd
+etc/group

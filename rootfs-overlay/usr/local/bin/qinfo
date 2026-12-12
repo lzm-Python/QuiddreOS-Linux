@@ -1,0 +1,34 @@
+#!/bin/bash
+# Quiddre OS 0.1 · Origin
+# system info
+
+B=$'\033[38;5;39m'
+C=$'\033[38;5;45m'
+D=$'\033[38;5;111m'
+G=$'\033[38;5;244m'
+N=$'\033[0m'
+
+L0='  ___  _   _ ___ ____  ____  ____  _____'
+L1=' / _ \| | | |_ _|  _ \|  _ \|  _ \| ____|'
+L2='| | | | | | || || | | | | | | |_) |  _|'
+L3='| |_| | |_| || || |_| | |_| |  _ <| |___'
+L4=' \__\_\\___/|___|____/|____/|_| \_\_____|'
+
+CPU=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo 2>/dev/null | sed 's/  */ /g')
+MEM=$(free -h 2>/dev/null | awk '/^Mem:/{print $3" / "$2}')
+DSK=$(df -h / 2>/dev/null | awk 'NR==2{print $3" / "$2}')
+UP=$(uptime -p 2>/dev/null | sed 's/^up //')
+IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+[ -z "$IP" ] && IP='none'
+
+echo
+printf '%s%s%s\n' "$D" "$L0" "$N"
+printf '%s%s%s  %sOS%s      Quiddre OS 0.1 (Origin)\n' "$D" "$L1" "$N" "$B" "$N"
+printf '%s%s%s  %sKernel%s  %s\n' "$D" "$L2" "$N" "$B" "$N" "$(uname -r)"
+printf '%s%s%s  %sUptime%s  %s\n' "$D" "$L3" "$N" "$B" "$N" "$UP"
+printf '%s%s%s  %sShell%s   %s\n' "$D" "$L4" "$N" "$B" "$N" "${SHELL##*/}"
+printf '%-44s  %sCPU%s     %s\n' '' "$B" "$N" "${CPU:-unknown}"
+printf '%-44s  %sMemory%s  %s\n' '' "$B" "$N" "$MEM"
+printf '%-44s  %sDisk%s    %s\n' '' "$B" "$N" "$DSK"
+printf '%-44s  %sIP%s      %s\n' '' "$B" "$N" "$IP"
+echo

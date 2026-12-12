@@ -1,0 +1,85 @@
+Quiddre OS 0.1 (Origin) 删减清单
+发布日期：2026-12-10
+底座：Debian 13.8 standard live amd64
+内核：6.12.117+deb13-amd64
+
+一、体积对比
+解压后根文件系统：3.7G → 1.5G（减少 59%）
+squashfs 镜像：1366M → 555M（减少 59%）
+最终 ISO：2.0G → 1.3G（减少 35%）
+
+二、删除内容
+
+1. 固件（31 个包，约 700M）
+除 firmware-realtek 外全部移除：netronome、iwlwifi、atheros、amd-graphics、
+nvidia-graphics、marvell-prestera、mediatek、sof-signed、intel-graphics、
+libertas、brcm80211、misc-nonfree、intel-misc 等。
+保留 firmware-realtek（19M），覆盖常见有线网卡。
+
+2. 输入法框架（11 个包，约 134M）
+ibus 全套移除。纯命令行系统不需要图形输入法。
+
+3. 图形栈（约 150M）
+mesa、libllvm19、libgtk-3、adwaita-icon-theme 等。
+备注：libllvm19 与 libz3-4 因被互相依赖未完全删净，留在镜像内约 154M，
+下一版改用 apt 依赖求解后补齐。
+
+4. 拼写检查与词典（49 个 aspell 包加各语言词典，约 300M）
+aspell 全语言包、ispell、挪威语、波兰语、匈牙利语、保加利亚语、
+法语词典全部移除。
+
+5. 字体（约 100M）
+fonts-unifont、fonts-culmus、fonts-urw-base35 等。
+备注：unifont 与 psf-unifont 因互相依赖未删净。
+
+6. 文档（约 170M）
+/usr/share/man、/usr/share/info 全部清空。
+/usr/share/doc 只保留每个包的 copyright 文件，用于 GPL 合规，约 20M。
+
+7. 语言包（180M → 5.8M）
+/usr/share/locale 只保留 C、en、en_GB、zh_CN、zh_TW。
+
+8. 词典数据（36M）
+/usr/share/dict 清空。
+
+9. 开发头文件（27M）
+/usr/include 清空。
+备注：libc6-dev 包仍在，头文件缺失，需要编译时重装。
+
+10. apt 缓存（143M）
+/var/lib/apt/lists 与 /var/cache/apt 清空，首次 apt update 需联网。
+
+11. 内核模块（108M → 64M）
+删除 kernel/sound、kernel/net/wireless、drivers/gpu、drivers/media、
+drivers/iio、drivers/infiniband、drivers/net/wireless、drivers/staging、drivers/isdn。
+保留存储（scsi、ata）、有线网卡、文件系统、USB、虚拟化模块。
+
+12. 其他
+打印服务 cups、输入法数据 m17n、无线固件 rtw89、atmel 系列。
+
+三、保留清单（一律未动）
+内核与 initramfs、systemd、udev
+bash、coreutils、util-linux、procps
+apt、dpkg
+sudo、openssh-client、iproute2、dhclient
+nano、vim-tiny
+gcc-14、cpp-14、binutils、libc6-dev（保留 C 编译能力）
+perl-base（系统脚本依赖）
+e2fsprogs、dosfstools 等基础文件系统工具
+
+四、验证结果
+chroot 内实测通过：
+bash、apt、dpkg、nano、ip、ssh 依赖完整，零缺失
+systemd 257 可正常启动
+中文显示正常（LANG=C.UTF-8）
+
+五、已知问题
+1. libllvm19、libz3-4、unifont、psf-unifont 因循环依赖未删除，约占 180M。
+2. libc6-dev 保留但头文件已清，编译需重装 libc6-dev。
+3. initramfs 仍为完整版 109M，未做裁剪，下一版可重建精简 initramfs。
+
+六、下一版（0.2）计划
+1. 用 apt 依赖求解清理循环依赖残留。
+2. 重建精简 initramfs，预计再省 60M 到 80M。
+3. 真机或带 KVM 的环境做完整启动验证。
+4. 建立接口层原型，为 0.3 的 Linux 子系统剥离做准备。
