@@ -1,0 +1,72 @@
+Quiddre PC OS 0.2 第一轮裁剪清单
+日期：2026-12-12
+底座：Debian 13.8 standard live amd64（沿用 0.1 Origin 内核 6.12.117+deb13-amd64）
+
+一、本次更名
+- 产品显示名：Quiddre OS → Quiddre PC OS
+- 主机名：quiddre-os → quiddre-pc-os
+- 系统代号：0.1 (Origin) 保留；ID=quiddre 保留
+- 改动位置：os-release / lsb-release / issue / motd / hostname / hosts /
+  live/config.conf / qinfo / quiddre 命令 / isolinux live.cfg / menu.cfg /
+  grub.cfg / disk-info；PS1 经 \h 自动跟随主机名，无需改 quiddre.sh
+
+二、0.2 第 1 批剥离（补 0.1 未删净的发行板子系统）
+目标是逐步剥离 Linux 自带组件、向自研系统靠拢，不以压缩体积为目的。
+
+1. 拼写词典残留（ispell / aspell / voikko / hunspell 数据）
+   - ispell 及全部 i* / w* 语言词典
+   - libaspell15
+   - voikko 全家：libvoikko1、tmispell-voikko、voikko-fi、libenchant-2-voikko
+   - hunspell 词典数据：hunspell-en-us、hunspell-hu
+   保留：wamerican（被 live-task-standard 依赖）；libhunspell-1.7-0 与
+   hunspell 命令被 enchant 拼写框架依赖，随图形组件下一批一并剥离。
+
+2. 盲文输出全家
+   liblouis20、liblouis-data、liblouisutdml-bin、liblouisutdml-data、
+   liblouisutdml9t64
+
+3. X 字体
+   fonts-urw-base35、fonts-culmus、culmus、xfonts-encodings、xfonts-utils
+
+4. 处理器微码与非网卡固件
+   amd64-microcode、intel-microcode、iucode-tool、atmel-firmware、
+   dahdi-firmware-nonfree、bluez-firmware
+   保留：firmware-realtek（有线网卡固件）。
+
+三、剥离方式
+live 解包内静态处理（chroot 无网络，不跑 apt remove）：
+- 按 /var/lib/dpkg/info/<pkg>.list 删除归属文件与空目录
+- 删除 info 下该包全部控制文件（list / md5sums / shlibs / triggers /
+  conffiles / maintainer 脚本）
+- 从 dpkg status 移除对应包段
+- 删除前逐包做反向依赖与文件共享反查，保留系统二进制零共享冲突
+
+四、本批保留（未动）
+内核与 initramfs、systemd/udev/dbus、bash/coreutils/util-linux/procps、
+apt/dpkg、sudo/shadow/pam/login、openssh-client/openssl/网络工具、
+perl-base、C 运行时库、nano/vim-tiny、磁盘工具、kbd/控制台字体、
+C.UTF-8 locale；wget/ifupdown/init/iw/whiptail 等核心工具。
+man-db/manpages/doc-debian/shared-mime-info/distro-info-data 牵连
+libc/glib/python3-apt 等核心包，本批暂留。
+
+五、校验结果
+- ISO 内 squashfs 与重打件 md5 一致
+- 解包核对：os-release / hostname / config.conf 新名到位
+- ispell、urw-base35 字体、intel-ucode 已从镜像移除
+- 核心底座二进制（bash/apt/sudo/passwd/nano/ssh/dpkg/login）在位
+
+六、镜像信息（0.2.v1 内部迭代版）
+文件名：QuiddrePC-OS-0.2.v1.iso
+大小：1.3G
+Volume ID：QUIDDRE_PC_OS
+引导：BIOS + UEFI 双引导
+SHA256：447e1bc5bc4f559df1c5b7bc6ee003b543f5b4866a1619d7b48869217e8fcacc
+下载：https://aka.doubaocdn.com/s/bTQKVL5LRz
+注：系统内版本字符串暂仍显示 0.1 (Origin)；0.2 正式版本号与代号待确定后统一升版。
+
+七、下一批计划（0.2 后续）
+- B 组：X11 / Wayland / Mesa / GL-EGL-DRM / 音频 ALSA / colord / 图标主题
+- A 组：打印 cups 全家、扫描 sane、ghostscript、poppler、cairo/pango/rsvg
+- E 组：g++/libstdc++-dev/asan/llvm/z3/quadmath；python3 去留待静态核对
+- 图形栈剥净后连带处理 enchant / libhunspell 残留
+- 重建精简 initramfs；实机完整启动验证

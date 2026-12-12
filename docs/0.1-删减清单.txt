@@ -1,4 +1,4 @@
-Quiddre OS 0.1 (Origin) 删减清单
+Quiddre PC OS 0.1 (Origin) 删减清单
 发布日期：2026-12-10
 底座：Debian 13.8 standard live amd64
 内核：6.12.117+deb13-amd64
@@ -73,12 +73,22 @@ bash、apt、dpkg、nano、ip、ssh 依赖完整，零缺失
 systemd 257 可正常启动
 中文显示正常（LANG=C.UTF-8）
 
-五、已知问题
+五、镜像信息
+文件名：QuiddreOS-0.1-Origin.iso
+大小：1.3G
+Volume ID：QUIDDRE_ORIGIN
+引导：BIOS + UEFI 双引导
+MD5：f2cbfee01fdfa857919fb7e651aef616
+SHA256：7437565c7bff08039881edd7b5047477c44c2f33ee69c6d37ad96d252ebe85bc
+下载：https://aka.doubaocdn.com/s/JIj6am0s3C
+
+六、已知问题
 1. libllvm19、libz3-4、unifont、psf-unifont 因循环依赖未删除，约占 180M。
 2. libc6-dev 保留但头文件已清，编译需重装 libc6-dev。
 3. initramfs 仍为完整版 109M，未做裁剪，下一版可重建精简 initramfs。
+4. 未在虚拟机实机启动验证，本机无 KVM，采用 chroot 静态验证。
 
-六、下一版（0.2）计划
+七、下一版（0.2）计划
 1. 用 apt 依赖求解清理循环依赖残留。
 2. 重建精简 initramfs，预计再省 60M 到 80M。
 3. 真机或带 KVM 的环境做完整启动验证。

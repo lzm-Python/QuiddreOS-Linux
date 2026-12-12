@@ -1,5 +1,5 @@
 #!/bin/bash
-# Quiddre OS 0.1 · Origin · main command
+# Quiddre PC OS 0.1 · Origin · main command
 
 B=$'\033[38;5;39m'
 C=$'\033[38;5;45m'
@@ -11,7 +11,7 @@ case "$1" in
     exec qinfo
     ;;
   version|-v|--version)
-    echo "Quiddre OS 0.1 (Origin)  ·  Linux 6.12 amd64"
+    echo "Quiddre PC OS 0.1 (Origin)  ·  Linux 6.12 amd64"
     ;;
   install)
     echo
@@ -30,7 +30,7 @@ case "$1" in
     ;;
   help|-h|--help)
     echo
-    printf '  %sQuiddre OS 0.1 · Origin%s\n\n' "$C" "$N"
+    printf '  %sQuiddre PC OS 0.1 · Origin%s\n\n' "$C" "$N"
     printf '  %squiddre info%s      system info (same as qinfo)\n' "$B" "$N"
     printf '  %squiddre version%s   version\n' "$B" "$N"
     printf '  %squiddre tools%s     installed tools\n' "$B" "$N"

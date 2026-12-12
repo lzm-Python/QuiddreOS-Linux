@@ -1,4 +1,4 @@
-# Quiddre OS 0.1 (Origin)
+# Quiddre PC OS 0.1 (Origin)
 
 Quiddre 第三个发行版的第一个命令行预览版。底座为 Debian 13.8 (Trixie) standard live amd64，
 经精简后以纯命令行 live 模式运行，自动登录进入 `quiddre` 用户的 bash。
@@ -12,7 +12,7 @@ Quiddre 第三个发行版的第一个命令行预览版。底座为 Debian 13.8
 | 品牌版本 | 0.1 (Origin) |
 | 底座 | Debian 13.8 standard live amd64 |
 | 内核 | 6.12.117+deb13-amd64 |
-| 主机名 | quiddre-os |
+| 主机名 | quiddre-pc-os |
 | 界面 | 纯命令行（无图形栈） |
 | locale | C.UTF-8 |
 
@@ -26,12 +26,12 @@ Quiddre 第三个发行版的第一个命令行预览版。底座为 Debian 13.8
 ## 目录结构
 
 ```
-quiddre-os-origin/
+quiddre-pc-os-origin/
 ├── rootfs-overlay/            # 叠加到根文件系统的定制文件（相对根目录）
 │   ├── etc/os-release         # 发行版标识
 │   ├── etc/issue             # 登录前横幅
 │   ├── etc/motd              # 登录后横幅与命令帮助
-│   ├── etc/hostname          # 主机名 quiddre-os
+│   ├── etc/hostname          # 主机名 quiddre-pc-os
 │   ├── etc/hosts
 │   ├── etc/locale.conf       # LANG=C.UTF-8
 │   ├── etc/live/config.conf  # live-config 变量：用户名/主机名/组/locale
@@ -45,7 +45,8 @@ quiddre-os-origin/
 ├── boot/                      # ISO 引导配置（isolinux / grub）
 │   ├── live.cfg  menu.cfg  grub.cfg  isolinux.cfg  stdmenu.cfg  disk-info
 ├── docs/
-│   └── 0.1-删减清单.txt       # 本版裁剪内容与体积对比
+│   ├── 0.1-删减清单.txt       # 0.1 Origin 裁剪内容与体积对比
+│   └── 0.2-裁剪清单.txt      # 0.2 第一轮剥离（词典/盲文/X字体/微码固件）与更名记录
 │   （底座包清单由底座 `dpkg -l` 生成，属构建快照，未随源码归档）
 ├── build/
 │   └── README-build.md        # 解包、定制、打包 ISO 的命令记录
@@ -63,7 +64,7 @@ quiddre-os-origin/
 
 ## 已验证
 
-- live 启动自动登录进入 `quiddre@quiddre-os` 的 bash
+- live 启动自动登录进入 `quiddre@quiddre-pc-os` 的 bash
 - 不再出现 `Authentication failure`
 - 无 `en_US.UTF-8` locale 警告
 - `sudo` / `su` / `passwd` 保留 setuid root 位

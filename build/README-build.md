@@ -1,6 +1,6 @@
 # 构建与打包记录
 
-本目录记录从 Debian live 底座复现 Quiddre OS 0.1 (Origin) 的步骤。
+本目录记录从 Debian live 底座复现 Quiddre PC OS 0.1 (Origin) 的步骤。
 成品 ISO / squashfs 不入库（见根目录 `.gitignore`）。
 
 ## 1. 底座
@@ -28,7 +28,7 @@ sudo cp -r rootfs-overlay/* /tmp/chk/
 
 关键定制：
 
-- `etc/live/config.conf`：指定 `LIVE_USERNAME=quiddre`、`LIVE_HOSTNAME=quiddre-os`、
+- `etc/live/config.conf`：指定 `LIVE_USERNAME=quiddre`、`LIVE_HOSTNAME=quiddre-pc-os`、
   `LIVE_LOCALES=C.UTF-8`。否则 live-config 默认用 `user` / `en_US.UTF-8`，
   会覆盖预置的自动登录与 locale，导致登录失败和 locale 警告。
 - `etc/sudoers.d/quiddre`：免密 sudo，权限 `0440 root:root`。
@@ -66,12 +66,12 @@ sudo xorriso -indev std.iso -outdev QuiddreOS-0.1-Origin.iso \
 
 - 从成品 ISO 内提取 `/live/filesystem.squashfs`，与独立 squashfs 比对 md5。
 - 解包核对：`etc/live/config.conf` 存在且变量正确；`sudo/su/passwd` 为 `rwsr-xr-x`。
-- 实机启动：应自动登录进 `quiddre@quiddre-os` 的 bash，无 locale 警告。
+- 实机启动：应自动登录进 `quiddre@quiddre-pc-os` 的 bash，无 locale 警告。
 
 ## 版本哈希（参考）
 
 | 版本 | ISO SHA256 | 说明 |
 | --- | --- | --- |
-| v4 | `17559c75d3db406f59e0b1d87ef0dc623bb50e28944b6583e865c69da5c0c6c7` | 当前验收通过版本：主机名 quiddre-os、locale C.UTF-8、自动登录 quiddre |
+| v4 | `17559c75d3db406f59e0b1d87ef0dc623bb50e28944b6583e865c69da5c0c6c7` | 当前验收通过版本：主机名 quiddre-pc-os、locale C.UTF-8、自动登录 quiddre |
 | v3 | `9787b54f1fdca371755fbfd67288bd674e62d95e6161288618d98d9b0cfca574` | 修复自动登录用户名；主机名/locale 仍待 v4 修正 |
 | v2 | `3a1ecca011a55820bf73c32e422b85ef70800d3f92bbf019a402ee6658404481` | 修复全盘属主与 setuid 位，登录仍被 live-config 覆盖 |
