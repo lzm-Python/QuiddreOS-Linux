@@ -7,6 +7,8 @@
 
 - 原始镜像：Debian 13.8 standard live amd64（`std.iso`）
 - 底座根文件系统：`fs.squashfs`（只读基准，用于属主与权限位对照）
+- 底座包清单（构建快照，未入库）：在底座环境执行
+  `dpkg-query -W -f='${Package}\t${Version}\n' > docs/filesystem.packages`
 
 ## 2. 解包根文件系统
 

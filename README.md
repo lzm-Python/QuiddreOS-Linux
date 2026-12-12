@@ -45,8 +45,8 @@ quiddre-os-origin/
 ├── boot/                      # ISO 引导配置（isolinux / grub）
 │   ├── live.cfg  menu.cfg  grub.cfg  isolinux.cfg  stdmenu.cfg  disk-info
 ├── docs/
-│   ├── 0.1-删减清单.txt       # 本版裁剪内容与体积对比
-│   └── filesystem.packages    # 底座包清单
+│   └── 0.1-删减清单.txt       # 本版裁剪内容与体积对比
+│   （底座包清单由底座 `dpkg -l` 生成，属构建快照，未随源码归档）
 ├── build/
 │   └── README-build.md        # 解包、定制、打包 ISO 的命令记录
 ├── LICENSE
