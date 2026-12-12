@@ -1,0 +1,91 @@
+Quiddre PC OS 0.2 第三批 · 图形栈剥离记录
+日期：2026-12-12
+状态：A 档已静态删除、重打 v3 镜像、静态校验通过；待实机启动验证。
+基准：/tmp/chk2（解自 filesystem-0.2.v2.squashfs），删前 754 包，删后 610 包，净删 144 包。
+
+一、判定方法
+1. dpkg status 反向 Depends 依赖反查；
+2. 全量 ELF（bin + lib）readelf -d 抓 DT_NEEDED，包间链接反查；
+3. 结论：核心 CLI（bash/apt/dpkg/sudo/passwd/nano/ssh/login/systemctl/
+   mount/ip/wget/lynx 等）与保留库零图形库链接；链接图形库的可执行文件
+   全部是 X11 客户端工具、Mesa/GL/EGL/GLES/VA/VDP/Vulkan 演示探测程序，
+   或图形附属工具本身。唯一非图形外部牵连是 fbterm（链 fontconfig/freetype），
+   无任何 /etc 配置引用、不是默认终端，随图形组一并删除。
+
+二、A 档：拟删 140 包（纯图形显示/X11/GL/驱动/字体渲染/GTK 绑定）
+分组：
+- X11 客户端与协议库：x11-common、x11-utils、x11-xserver-utils、xauth、
+  xinput、libx11-6/data、libx11-xcb1、libxau6、libxdmcp6、libxcb* 全家、
+  libxaw7、libxmu6/libxmuu1、libxpm4、libxft2、libxrender1、libxext6、
+  libxfixes3、libxcomposite1、libxcursor1、libxdamage1、libxinerama1、
+  libxi6、libxrandr2、libxt6t64、libxtst6、libxv1、libxxf86dga1、
+  libxxf86vm1、libxkbfile1、libxkbcommon-x11-0、libice6、libsm6
+- GL/图形驱动/显示服务：mesa-libgallium、mesa-utils(-bin)、mesa-va/vdpau-drivers、
+  libgl1、libgl1-mesa-dri、libglx0/libglx-mesa0、libglvnd0、libgles2、
+  libegl1、libegl-mesa0、libgbm1、libdrm2/-common/-intel1/-amdgpu1、
+  libvulkan1、libwayland-client0/cursor0/egl1/server0、libdecor-0-0、
+  libpciaccess0、va-driver-all、vainfo、libva2/-drm2/-wayland2/-x11-2、
+  vdpau-driver-all、vdpauinfo、libvdpau1、libvdpau-va-gl1、vulkan-tools、
+  i965-va-driver、intel-media-va-driver
+- GTK/渲染/绑定/无障碍：at-spi2-core/-common、libatk1.0-0t64、
+  libatk-bridge2.0-0t64、libatspi2.0-0t64、gir1.2-* 全家、
+  libgirepository-1.0-1、python3-gi、libcairo2/-gobject2、libpixman-1-0、
+  libpango-1.0-0/-cairo/-ft2/-xft2、librsvg2-2/-common、libharfbuzz0b/-gobject0、
+  libgdk-pixbuf-2.0-0/-bin/-common、libgraphene-1.0-0、libnotify4、
+  gsettings-desktop-schemas、dconf-cli/-service/-gsettings-backend、libdconf1、
+  gtk-update-icon-cache、hicolor-icon-theme、libcloudproviders0、libdbusmenu-glib4、
+  libotf1、libnova-0.16-0t64、indi-dsi、libindidriver1、libindi-data、
+  libglibmm-2.4-1t64、libsigc++-2.0-0v5、libfftw3-single3、libjbig2dec0
+- 字体渲染（图形侧）：fontconfig、fontconfig-config、libfontconfig1、libfreetype6
+- 编译前端遗留：cpp、cpp-14、cpp-14-x86-64-linux-gnu、cpp-x86-64-linux-gnu
+  （上轮编译侧遗留，仅被 x11-xserver-utils 包级依赖，随图形组剥离）
+- 终端附属：fbterm
+
+三、A 档边界 Depends（这些基础库必须保留）
+zlib1g、libzstd1、libbz2-1.0、libgmp10、libuuid1、libdbus-1-3、libsystemd0、
+procps、debconf。均为核心系统/压缩/总线库，不在删除集。
+
+四、B 档：保留到下一批，待决策
+1. 系统守护进程及其牵连库：polkitd、upower、avahi-daemon；
+   libpolkit-agent/gobject-1-0、libupower-glib3、libgudev-1.0-0、
+   libavahi-client/common/core/glib、libglib2.0-0t64/-data、libjson-glib-1.0-0。
+   命令行 live 基本不用，但 glib 系被 python3-dbus/shared-mime-info 牵连，
+   需连同守护进程去留一起决策后再清。
+2. 拼写/文字残留：enchant-2、libenchant-2-2、hunspell、libhunspell-1.7-0、
+   hspell、opencc、libopencc1.1、swath/-data、konwert/-filters、nkf。
+3. 影像链残留：libheif1、libheif-plugin-aomenc/-dav1d/-libde265/-x265、
+   libjpeg62-turbo、libpng16、libtiff6、libwebp7、libsharpyuv0、libdeflate0、
+   liblerc4、libjbig0、libdav1d7（通用图像库，兼容 Linux 软件可留）。
+
+五、必须保留的易混包（名字像图形，实为系统/网络/基础库）
+libxtables12（iptables）、libxxhash0（apt/lz4/rsync）、libx265-215、
+libxml2、libx86-1、xkb-data、console-setup、keyboard-configuration、
+libfontenc1、libffi8（glib/TLS/python3 链接）、libxkbcommon0（保守保留）、
+libsmartcols1（util-linux）、libarchive13t64、libgpm2、libicu76、libfribidi0、
+libdatrie1、libudev1、libusb-1.0-0、libsensors5/config、libedit2、libelf1t64、
+libbsd0、libmd0、libbrotli1、libdb5.3t64、libmpc3、libmpfr6、libisl23、
+libgomp1、gcc-14-base、libexpat1，以及网络/TLS 栈 libcurl/ssl/ssh2/ldap/
+sasl/gnutls/nettle/hogweed/idn2/psl/nghttp2/3/3/ngtcp2/rtmp/p11-kit/tasn1/unistring。
+
+六、执行结果（v3）
+- 净删 144 包（A 档 138 + 补删零用户孤立库 6：libcairo2、libtheoradec1、
+  libtheoraenc1、libogg0、libfontembed1t64、libfontenc1）。
+- 保护保留：mesa-utils（hw-probe 包级依赖）；libglib2.0 系等 B 档牵连库。
+- 清理残留：cups backend（dnssd/lpd/mdns/snmp/socket/usb）、fonttosfnt、
+  mkfontscale、tmispell 断链二进制；gdk-pixbuf loaders.cache、gio modules
+  cache、hicolor/locolor 图标缓存；ld.so.cache 已 ldconfig -r 重建。
+- 静态校验：4786 个 ELF 扫描，NEEDED 零新增缺失；核心 CLI
+  bash/dash/apt/dpkg/sudo/passwd/login/nano/vi/ssh/mount/umount/ip/wget/
+  lynx/systemctl/udevadm/kmod/fdisk/lsblk/python3/perl 全部在位。
+- v3 squashfs：filesystem-0.2.v3.squashfs，443,715,584 字节，
+  md5 86379236e0b8152c45bde523c4834f0d，
+  sha256 35a9dd8be37f986575305c9576a0c9c81b729afa59e6c8f48e514ad80970be39。
+- v3 ISO：QuiddrePC-OS-0.2.v3.iso，1,179,910,144 字节，卷标 QUIDDRE_PC_OS，
+  sha256 8da5f06c586cd21ccbfadb3ac11feeaefc213e6c7b978a35b5d28f36bd09630a；
+  镜像内 squashfs md5 与独立件一致。
+
+七、待办
+- 实机启动验证（自动登录、提示符、无 locale 警告、无图形库报错）；
+- 清单/源码推 GitHub；
+- B 档下一批：守护进程 polkitd/upower/avahi 及 glib 牵连库；拼写/文字链；
+  影像 heif 链与通用图像库去留。
