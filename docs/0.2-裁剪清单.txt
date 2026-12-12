@@ -1,4 +1,4 @@
-Quiddre PC OS 0.2 第一轮裁剪清单
+Quiddre PC OS 0.2 裁剪清单
 日期：2026-12-12
 底座：Debian 13.8 standard live amd64（沿用 0.1 Origin 内核 6.12.117+deb13-amd64）
 
@@ -10,63 +10,111 @@ Quiddre PC OS 0.2 第一轮裁剪清单
   live/config.conf / qinfo / quiddre 命令 / isolinux live.cfg / menu.cfg /
   grub.cfg / disk-info；PS1 经 \h 自动跟随主机名，无需改 quiddre.sh
 
-二、0.2 第 1 批剥离（补 0.1 未删净的发行板子系统）
+二、0.2 第 1 批剥离（词典 / 盲文 / X 字体 / 微码固件，48 包）
 目标是逐步剥离 Linux 自带组件、向自研系统靠拢，不以压缩体积为目的。
 
 1. 拼写词典残留（ispell / aspell / voikko / hunspell 数据）
-   - ispell 及全部 i* / w* 语言词典
-   - libaspell15
+   - ispell 及全部 i* / w* 语言词典；libaspell15
    - voikko 全家：libvoikko1、tmispell-voikko、voikko-fi、libenchant-2-voikko
    - hunspell 词典数据：hunspell-en-us、hunspell-hu
    保留：wamerican（被 live-task-standard 依赖）；libhunspell-1.7-0 与
    hunspell 命令被 enchant 拼写框架依赖，随图形组件下一批一并剥离。
-
-2. 盲文输出全家
-   liblouis20、liblouis-data、liblouisutdml-bin、liblouisutdml-data、
-   liblouisutdml9t64
-
-3. X 字体
-   fonts-urw-base35、fonts-culmus、culmus、xfonts-encodings、xfonts-utils
-
-4. 处理器微码与非网卡固件
-   amd64-microcode、intel-microcode、iucode-tool、atmel-firmware、
-   dahdi-firmware-nonfree、bluez-firmware
+2. 盲文输出全家：liblouis20、liblouis-data、liblouisutdml-bin、
+   liblouisutdml-data、liblouisutdml9t64
+3. X 字体：fonts-urw-base35、fonts-culmus、culmus、xfonts-encodings、xfonts-utils
+4. 处理器微码与非网卡固件：amd64-microcode、intel-microcode、iucode-tool、
+   atmel-firmware、dahdi-firmware-nonfree、bluez-firmware
    保留：firmware-realtek（有线网卡固件）。
 
-三、剥离方式
+三、0.2 第 2 批剥离（编译侧 + 音频蓝牙 + 打印扫描，94 包）
+在第 1 批基础上继续剥离发行板子系统。删除前逐包做反向依赖（Depends）与
+ELF DT_NEEDED 链接反查、实体文件共享反查；保留系统二进制零共享冲突。
+
+1. E 编译 / 开发 / 调试侧（34 包）
+   - C++ 编译器：g++、g++-14、g++-14-x86-64-linux-gnu、g++-x86-64-linux-gnu
+   - C 编译器后端：gcc、gcc-14、gcc-14-x86-64-linux-gnu、gcc-x86-64-linux-gnu
+   - binutils：binutils、binutils-common、binutils-x86-64-linux-gnu、
+     libbinutils、libctf0、libctf-nobfd0、libgprofng0、libsframe1
+   - 开发文件：libc6-dev、libc-dev-bin、linux-libc-dev、libcrypt-dev、
+     libgcc-14-dev、libstdc++-14-dev、libcc1-0、dpkg-dev、build-essential、
+     dkms、make、manpages-dev
+   - 调试 / sanitizer 运行库：libasan8、libhwasan0、liblsan0、libtsan2、
+     libubsan1、libquadmath0
+   保留运行库：gcc-14-base、libgcc-s1、libstdc++6、libgomp1、libatomic1、
+   libitm1、libc6、libcrypt1。
+   保留 cpp 链（cpp / cpp-14 / cpp-14-x86-64-linux-gnu /
+   cpp-x86-64-linux-gnu，含 cc1）：被 x11-xserver-utils 包级依赖，
+   下一轮随图形栈一并剥离；libisl23、libmpc3、libmpfr6 随之保留。
+
+2. 音频 / 蓝牙 / 输入法（15 包）
+   alsa-topology-conf、alsa-ucm-conf、alsa-utils、bluetooth、bluez、
+   gir1.2-ibus-1.0、im-config、libasound2-data、libasound2t64、
+   libatopology2t64、libibus-1.0-5、libm17n-0、libsamplerate0、m17n-db、
+   python3-ibus-1.0
+
+3. 打印 / 扫描 / 文档渲染（45 包）
+   - cups 全家：cups、cups-browsed、cups-client、cups-common、
+     cups-core-drivers、cups-daemon、cups-filters、cups-filters-core-drivers、
+     cups-ipp-utils、cups-ppdc、cups-server-common、libcups2t64、
+     libcupsfilters1t64
+   - 扫描：sane-airscan、sane-utils、libsane-common、libsane1
+   - 打印 / 页面描述：ghostscript、libgs-common、libgs10、libgs10-common、
+     libijs-0.35、libpaper2、libpaper-utils、ipp-usb、libieee1284-3t64
+   - 色彩 / 影像：colord、colord-data、libcolord2、libcolorhug2、liblcms2-2、
+     libexif12、libgphoto2-6t64、libgphoto2-l10n、libgphoto2-port12t64、
+     libgusb2、libv4l-0t64、libv4lconvert0t64、libgd3
+   - PDF：poppler-data、poppler-utils、libpoppler147、libpoppler-cpp2、
+     libpoppler-glib8t64、libqpdf30
+
+   本批保留的牵连库：
+   - libusb-1.0-0：被 usbutils（CLI 硬件工具）依赖
+   - libgssapi-krb5-2：被 openssh-client / curl / bind9-libs 依赖
+   - upower 链：libimobiledevice-1.0-6、libimobiledevice-glue-1.0-0、
+     libplist-2.0-4、libusbmuxd-2.0-7、usbmuxd（upower 保留）
+
+四、剥离方式
 live 解包内静态处理（chroot 无网络，不跑 apt remove）：
-- 按 /var/lib/dpkg/info/<pkg>.list 删除归属文件与空目录
+- 按 /var/lib/dpkg/info/<pkg>:amd64.list 删除归属文件与空目录
 - 删除 info 下该包全部控制文件（list / md5sums / shlibs / triggers /
-  conffiles / maintainer 脚本）
-- 从 dpkg status 移除对应包段
-- 删除前逐包做反向依赖与文件共享反查，保留系统二进制零共享冲突
+  conffiles / maintainer 脚本 / symbols）
+- 从 dpkg status 逐行按 Package: 段边界移除对应包段
+- 删除前逐包做反向依赖、ELF DT_NEEDED 链接反查与实体文件共享反查
 
-四、本批保留（未动）
-内核与 initramfs、systemd/udev/dbus、bash/coreutils/util-linux/procps、
-apt/dpkg、sudo/shadow/pam/login、openssh-client/openssl/网络工具、
-perl-base、C 运行时库、nano/vim-tiny、磁盘工具、kbd/控制台字体、
-C.UTF-8 locale；wget/ifupdown/init/iw/whiptail 等核心工具。
-man-db/manpages/doc-debian/shared-mime-info/distro-info-data 牵连
-libc/glib/python3-apt 等核心包，本批暂留。
+五、校验结果（0.2.v2）
+- ISO 内 squashfs 与独立重打件 md5 一致（39cd566587738f78dd85b295ef6d27c4）
+- 对比 v4 基准：保留可执行 / 库 NEEDED 零新增缺失（5 个既有缺失为历史遗留：
+  libsigsegv / libsudo_util / libpython3.10 / libsodium / libassuan 旧 soname）
+- 核心底座二进制在位：bash / apt / dpkg / sudo / passwd / nano / ssh /
+  login / systemctl / mount / ip / wget / lynx
+- 保留运行库在位：libgcc-s1 / libstdc++6 / libgomp1 / libatomic1 / libitm1 / libc6
+- cups / bluez / colord / sane / ghostscript / poppler 实体与 status 段已移除
+- 包数：848 → 754
 
-五、校验结果
-- ISO 内 squashfs 与重打件 md5 一致
-- 解包核对：os-release / hostname / config.conf 新名到位
-- ispell、urw-base35 字体、intel-ucode 已从镜像移除
-- 核心底座二进制（bash/apt/sudo/passwd/nano/ssh/dpkg/login）在位
+六、镜像信息
 
-六、镜像信息（0.2.v1 内部迭代版）
+0.2.v1（第 1 批）
 文件名：QuiddrePC-OS-0.2.v1.iso
-大小：1.3G
-Volume ID：QUIDDRE_PC_OS
-引导：BIOS + UEFI 双引导
+大小：1.3G；Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
 SHA256：447e1bc5bc4f559df1c5b7bc6ee003b543f5b4866a1619d7b48869217e8fcacc
-下载：https://aka.doubaocdn.com/s/bTQKVL5LRz
+
+0.2.v2（第 2 批：编译侧 + 音频蓝牙 + 打印扫描）
+文件名：QuiddrePC-OS-0.2.v2.iso
+大小：1.14G（1,225,523,200 字节）
+squashfs：488,714,240 字节
+Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
+ISO SHA256：bf2b5d4b0dbe75aae687709e38356a47164d78602c213fd9d92114bb0c328ef0
+squashfs SHA256：bf76a141d8b2f8ea3fa4c84254586858f9f7c2855424c9b8f2e2cd3ef87b697c
+下载：https://aka.doubaocdn.com/s/OIPKOqZtNL
 注：系统内版本字符串暂仍显示 0.1 (Origin)；0.2 正式版本号与代号待确定后统一升版。
 
-七、下一批计划（0.2 后续）
-- B 组：X11 / Wayland / Mesa / GL-EGL-DRM / 音频 ALSA / colord / 图标主题
-- A 组：打印 cups 全家、扫描 sane、ghostscript、poppler、cairo/pango/rsvg
-- E 组：g++/libstdc++-dev/asan/llvm/z3/quadmath；python3 去留待静态核对
-- 图形栈剥净后连带处理 enchant / libhunspell 残留
-- 重建精简 initramfs；实机完整启动验证
+七、剩余计划（0.2 后续）
+- B 图形栈整组：X11 / Xcb / Wayland / Mesa / GL-EGL-GBM-DRI / DRM /
+  VA-VDPAU-Vulkan / 显卡驱动 / cairo / pango / gdk-pixbuf / rsvg /
+  harfbuzz / fontconfig / freetype / pixman / atk / atspi / gir /
+  dconf / gsettings / notify / 图标主题。网状牵连 glib / polkitd / upower /
+  shared-mime-info / avahi-glib / gudev / python3-gi，需连同系统守护进程
+  去留一并决策后再剥。
+- 图形栈剥净后连带处理：enchant / libenchant / libhunspell / hunspell /
+  hspell / opencc / swath / konwert / nkf / marisa 文字与拼写残留。
+- python3 去留：静态核对 live-config / 系统脚本 / xfsprogs(python3-dbus) 依赖后定。
+- 重建精简 initramfs；实机完整启动验证。
