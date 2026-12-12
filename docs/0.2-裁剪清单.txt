@@ -146,10 +146,19 @@ live 解包内静态处理（chroot 无网络，不跑 apt remove）：
 - v3 squashfs：filesystem-0.2.v3.squashfs，443,715,584 字节，
   md5 86379236e0b8152c45bde523c4834f0d，
   sha256 35a9dd8be37f986575305c9576a0c9c81b729afa59e6c8f48e514ad80970be39
-- v3 ISO：QuiddrePC-OS-0.2.v3.iso，1,179,910,144 字节，卷标 QUIDDRE_PC_OS，
-  sha256 8da5f06c586cd21ccbfadb3ac11feeaefc213e6c7b978a35b5d28f36bd09630a；
-  镜像内 squashfs md5 与独立件一致
-- 实机启动验证待办
+- v3 镜像内 squashfs md5 与独立件一致
+- v3 实机卡在 BIOS isolinux 菜单：根因模板 isolinux.cfg `timeout 0`（无限等待），
+  打包 -map 列表漏映射该文件，一直沿用模板本体
+
+0.2.v4（引导修复版，rootfs 完全沿用 v3 squashfs，组件不变）
+- 修复：ext/isolinux.cfg `prompt 0` + `timeout 30`（3 秒自动进默认 live 项），
+  打包命令补 `-map ext/isolinux.cfg /isolinux/isolinux.cfg`；GRUB 侧默认 5 秒自动进
+- v4 ISO：QuiddrePC-OS-0.2.v4.iso，1,179,910,144 字节，卷标 QUIDDRE_PC_OS，
+  sha256 7067e08cda00015f729ca27b48fb8fc13eac649d16e9f4dbefbd2f3dde8e60f1
+- 镜像内 squashfs md5 与 v3 独立件一致（86379236...），rootfs 未变
+- 实机启动验证通过：3 秒自动进 live，自动登录提示符
+  `quiddre@quiddre-pc-os ~ >`，主机名 quiddre-pc-os，无 setlocale 警告，
+  无图形库断链报错；横幅 Quiddre PC OS 0.1 · Origin
 
 七、镜像信息
 
@@ -174,6 +183,14 @@ squashfs：443,715,584 字节
 Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
 ISO SHA256：8da5f06c586cd21ccbfadb3ac11feeaefc213e6c7b978a35b5d28f36bd09630a
 squashfs SHA256：35a9dd8be37f986575305c9576a0c9c81b729afa59e6c8f48e514ad80970be39
+
+0.2.v4（引导修复版，rootfs 同 v3）
+文件名：QuiddrePC-OS-0.2.v4.iso
+大小：1,029.8M（1,179,910,144 字节）
+squashfs：沿用 filesystem-0.2.v3.squashfs，443,715,584 字节
+Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
+ISO SHA256：7067e08cda00015f729ca27b48fb8fc13eac649d16e9f4dbefbd2f3dde8e60f1
+修复点：isolinux.cfg timeout 30（3 秒自动引导）；实机自动登录验证通过
 
 八、剩余计划（0.2 后续 · B 档）
 - 系统守护进程及其牵连库：polkitd、upower、avahi-daemon；
