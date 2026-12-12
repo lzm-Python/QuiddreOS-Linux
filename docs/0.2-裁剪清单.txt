@@ -38,13 +38,13 @@ ELF DT_NEEDED 链接反查、实体文件共享反查；保留系统二进制零
    - 开发文件：libc6-dev、libc-dev-bin、linux-libc-dev、libcrypt-dev、
      libgcc-14-dev、libstdc++-14-dev、libcc1-0、dpkg-dev、build-essential、
      dkms、make、manpages-dev
-   - 调试 / sanitizer 运行库：libasan8、libhwasan0、liblsan0、libtsan2、
+   - 调试 /  sanitizer 运行库：libasan8、libhwasan0、liblsan0、libtsan2、
      libubsan1、libquadmath0
    保留运行库：gcc-14-base、libgcc-s1、libstdc++6、libgomp1、libatomic1、
    libitm1、libc6、libcrypt1。
-   保留 cpp 链（cpp / cpp-14 / cpp-14-x86-64-linux-gnu /
-   cpp-x86-64-linux-gnu，含 cc1）：被 x11-xserver-utils 包级依赖，
-   下一轮随图形栈一并剥离；libisl23、libmpc3、libmpfr6 随之保留。
+   cpp 链（cpp / cpp-14 / cpp-14-x86-64-linux-gnu /
+   cpp-x86-64-linux-gnu，含 cc1）初被 x11-xserver-utils 包级依赖保留，
+   第 3 批随图形栈一并剥离；libisl23、libmpc3、libmpfr6 随之保留。
 
 2. 音频 / 蓝牙 / 输入法（15 包）
    alsa-topology-conf、alsa-ucm-conf、alsa-utils、bluetooth、bluez、
@@ -72,7 +72,54 @@ ELF DT_NEEDED 链接反查、实体文件共享反查；保留系统二进制零
    - upower 链：libimobiledevice-1.0-6、libimobiledevice-glue-1.0-0、
      libplist-2.0-4、libusbmuxd-2.0-7、usbmuxd（upower 保留）
 
-四、剥离方式
+四、0.2 第 3 批剥离（图形栈，净删 144 包）
+在第 2 批基础上剥离整套显示 / 图形栈。判定方法：dpkg status 反向 Depends
+反查 + 全量 ELF（bin+lib）readelf -d 抓 DT_NEEDED 包间链接反查。核心 CLI
+（bash/apt/dpkg/sudo/passwd/nano/ssh/login/systemctl/mount/ip/wget/lynx/
+python3/perl 等）与保留库零图形库链接；链接图形库的可执行文件全部是 X11
+客户端工具、Mesa/GL/EGL/GLES/VA/VDP/Vulkan 演示探测程序或图形附属工具。
+唯一非图形外部牵连是 fbterm（链 fontconfig/freetype），无 /etc 配置引用、
+非默认终端，随图形组一并删。
+
+分组（完整名单见 docs/0.2-第三批-删除名单.txt，分析草稿见
+docs/0.2-第三批-图形栈-分析草稿.txt）：
+- X11 客户端与协议库：x11-common/utils/x11-xserver-utils、xauth、xinput、
+  libx11-6/data、libx11-xcb1、libxau6、libxdmcp6、libxcb* 全家、libxaw7、
+  libxmu6/xmuu1、libxpm4、libxft2、libxrender1、libxext6、libxfixes3、
+  libxcomposite1、libxcursor1、libxdamage1、libxinerama1、libxi6、
+  libxrandr2、libxt6t64、libxtst6、libxv1、libxxf86dga1/xxf86vm1、
+  libxkbfile1、libxkbcommon-x11-0、libice6、libsm6
+- GL/图形驱动/显示服务：mesa-libgallium、mesa-utils-bin、mesa-va/vdpau-
+  drivers、libgl1/libgl1-mesa-dri、libglx0/libglx-mesa0、libglvnd0、libgles2、
+  libegl1/egl-mesa0、libgbm1、libdrm2/-common/-intel1/-amdgpu1、libvulkan1、
+  libwayland-client0/cursor0/egl1/server0、libdecor-0-0、libpciaccess0、
+  va-driver-all、vainfo、libva2/-drm2/-wayland2/-x11-2、vdpau-driver-all、
+  vdpauinfo、libvdpau1/vdpau-va-gl1、vulkan-tools、i965-va-driver、
+  intel-media-va-driver
+- GTK/渲染/绑定/无障碍：at-spi2-core/-common、libatk1.0-0t64、
+  libatk-bridge2.0-0t64、libatspi2.0-0t64、gir1.2-* 全家、
+  libgirepository-1.0-1、python3-gi、libcairo2/cairo-gobject2、libpixman-1-0、
+  libpango-1.0-0/-cairo/-ft2/-xft2、librsvg2-2/-common、libharfbuzz0b/-
+  gobject0、libgdk-pixbuf-2.0-0/-bin/-common、libgraphene-1.0-0、libnotify4、
+  gsettings-desktop-schemas、dconf-cli/-service/-gsettings-backend、libdconf1、
+  gtk-update-icon-cache、hicolor-icon-theme、libcloudproviders0、
+  libdbusmenu-glib4、libotf1、libnova-0.16-0t64、indi-dsi、libindidriver1、
+  libindi-data、libglibmm-2.4-1t64、libsigc++-2.0-0v5、libfftw3-single3、
+  libjbig2dec0
+- 字体渲染（图形侧）：fontconfig、fontconfig-config、libfontconfig1、
+  libfreetype6
+- 编译前端遗留：cpp、cpp-14、cpp-14-x86-64-linux-gnu、
+  cpp-x86-64-linux-gnu
+- 终端附属：fbterm
+- 补删零用户孤立库：libtheoradec1、libtheoraenc1、libogg0、
+  libfontembed1t64、libfontenc1
+
+保护保留：mesa-utils（hw-probe 包级依赖）；libglib2.0 系等 B 档牵连库。
+残留清理：cups backend（dnssd/lpd/mdns/snmp/socket/usb）、fonttosfnt、
+mkfontscale、tmispell 断链二进制；gdk-pixbuf loaders.cache、gio modules
+cache、hicolor/locolor 图标缓存；ld.so.cache 已 ldconfig -r 重建。
+
+五、剥离方式
 live 解包内静态处理（chroot 无网络，不跑 apt remove）：
 - 按 /var/lib/dpkg/info/<pkg>:amd64.list 删除归属文件与空目录
 - 删除 info 下该包全部控制文件（list / md5sums / shlibs / triggers /
@@ -80,7 +127,8 @@ live 解包内静态处理（chroot 无网络，不跑 apt remove）：
 - 从 dpkg status 逐行按 Package: 段边界移除对应包段
 - 删除前逐包做反向依赖、ELF DT_NEEDED 链接反查与实体文件共享反查
 
-五、校验结果（0.2.v2）
+六、校验结果
+0.2.v2（第 2 批）
 - ISO 内 squashfs 与独立重打件 md5 一致（39cd566587738f78dd85b295ef6d27c4）
 - 对比 v4 基准：保留可执行 / 库 NEEDED 零新增缺失（5 个既有缺失为历史遗留：
   libsigsegv / libsudo_util / libpython3.10 / libsodium / libassuan 旧 soname）
@@ -90,7 +138,20 @@ live 解包内静态处理（chroot 无网络，不跑 apt remove）：
 - cups / bluez / colord / sane / ghostscript / poppler 实体与 status 段已移除
 - 包数：848 → 754
 
-六、镜像信息
+0.2.v3（第 3 批图形栈）
+- 删前 754 包，删后 610 包，净删 144 包
+- 4786 个 ELF 扫描，NEEDED 零新增缺失；核心 CLI bash/dash/apt/dpkg/sudo/
+  passwd/login/nano/vi/ssh/mount/umount/ip/wget/lynx/systemctl/udevadm/
+  kmod/fdisk/lsblk/python3/perl 全部在位
+- v3 squashfs：filesystem-0.2.v3.squashfs，443,715,584 字节，
+  md5 86379236e0b8152c45bde523c4834f0d，
+  sha256 35a9dd8be37f986575305c9576a0c9c81b729afa59e6c8f48e514ad80970be39
+- v3 ISO：QuiddrePC-OS-0.2.v3.iso，1,179,910,144 字节，卷标 QUIDDRE_PC_OS，
+  sha256 8da5f06c586cd21ccbfadb3ac11feeaefc213e6c7b978a35b5d28f36bd09630a；
+  镜像内 squashfs md5 与独立件一致
+- 实机启动验证待办
+
+七、镜像信息
 
 0.2.v1（第 1 批）
 文件名：QuiddrePC-OS-0.2.v1.iso
@@ -104,17 +165,27 @@ squashfs：488,714,240 字节
 Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
 ISO SHA256：bf2b5d4b0dbe75aae687709e38356a47164d78602c213fd9d92114bb0c328ef0
 squashfs SHA256：bf76a141d8b2f8ea3fa4c84254586858f9f7c2855424c9b8f2e2cd3ef87b697c
-下载：https://aka.doubaocdn.com/s/OIPKOqZtNL
 注：系统内版本字符串暂仍显示 0.1 (Origin)；0.2 正式版本号与代号待确定后统一升版。
 
-七、剩余计划（0.2 后续）
-- B 图形栈整组：X11 / Xcb / Wayland / Mesa / GL-EGL-GBM-DRI / DRM /
-  VA-VDPAU-Vulkan / 显卡驱动 / cairo / pango / gdk-pixbuf / rsvg /
-  harfbuzz / fontconfig / freetype / pixman / atk / atspi / gir /
-  dconf / gsettings / notify / 图标主题。网状牵连 glib / polkitd / upower /
-  shared-mime-info / avahi-glib / gudev / python3-gi，需连同系统守护进程
-  去留一并决策后再剥。
-- 图形栈剥净后连带处理：enchant / libenchant / libhunspell / hunspell /
-  hspell / opencc / swath / konwert / nkf / marisa 文字与拼写残留。
-- python3 去留：静态核对 live-config / 系统脚本 / xfsprogs(python3-dbus) 依赖后定。
+0.2.v3（第 3 批：图形栈）
+文件名：QuiddrePC-OS-0.2.v3.iso
+大小：1,029.8M（1,179,910,144 字节）
+squashfs：443,715,584 字节
+Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
+ISO SHA256：8da5f06c586cd21ccbfadb3ac11feeaefc213e6c7b978a35b5d28f36bd09630a
+squashfs SHA256：35a9dd8be37f986575305c9576a0c9c81b729afa59e6c8f48e514ad80970be39
+
+八、剩余计划（0.2 后续 · B 档）
+- 系统守护进程及其牵连库：polkitd、upower、avahi-daemon；
+  libpolkit-agent/gobject-1-0、libupower-glib3、libgudev-1.0-0、
+  libavahi-client/common/core/glib、libglib2.0-0t64/-data、libjson-glib-1.0-0。
+  命令行 live 基本不用，但 glib 系被 python3-dbus/shared-mime-info 牵连，
+  需连同守护进程去留一起决策后再清。
+- 拼写/文字残留：enchant-2、libenchant-2-2、hunspell、libhunspell-1.7-0、
+  hspell、opencc、libopencc1.1、swath/-data、konwert/-filters、nkf。
+- 影像链残留：libheif1、libheif-plugin-aomenc/-dav1d/-libde265/-x265；
+  通用图像库 libjpeg62-turbo、libpng16、libtiff6、libwebp7、libsharpyuv0、
+  libdeflate0、liblerc4、libjbig0、libdav1d7（兼容 Linux 软件，可留）。
+- python3 去留：静态核对 live-config / 系统脚本 / xfsprogs(python3-dbus)
+  依赖后定。
 - 重建精简 initramfs；实机完整启动验证。
