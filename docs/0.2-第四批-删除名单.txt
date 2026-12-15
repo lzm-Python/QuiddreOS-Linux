@@ -1,0 +1,80 @@
+Quiddre PC OS 0.2 第四批（B 档）删除名单
+日期：2026-12-13
+删前 610 包 -> 删后 540 包，净删 70 包
+判定：dpkg status 反向 Depends/Recommends 反查 + 全量 ELF readelf -d DT_NEEDED 反查 + 普通文件共享反查；三重零断链
+
+# 0.2 第四批 B 档拟删名单（分组）
+# B1 守护进程 / polkit / upower / avahi / json-glib / glib 牵连链
+polkitd
+libpolkit-agent-1-0
+libpolkit-gobject-1-0
+libduktape207
+upower
+libupower-glib3
+libgudev-1.0-0
+avahi-daemon
+libavahi-client3
+libavahi-common-data
+libavahi-common3
+libavahi-core7
+libavahi-glib1
+libnss-mdns
+libdaemon0
+libjson-glib-1.0-0
+libjson-glib-1.0-common
+libglib2.0-0t64
+libglib2.0-data
+libimobiledevice-1.0-6
+libimobiledevice-glue-1.0-0
+libplist-2.0-4
+libusbmuxd-2.0-7
+usbmuxd
+# B2 上游附加工具及其独有依赖
+hw-probe
+mesa-utils
+xfsprogs
+python3-dbus
+shared-mime-info
+# B3 拼写 / 文字 / 词典残留
+enchant-2
+libenchant-2-2
+hunspell
+libhunspell-1.7-0
+hspell
+opencc
+libopencc1.1
+libopencc-data
+libmarisa0
+swath
+swath-data
+konwert
+konwert-filters
+nkf
+libhfstospell11
+libhdate1
+bidiv
+libthai0
+libthai-data
+libdatrie1
+mueller7-dict
+# B4 影像 heif / avif / av1 编解码链
+libheif1
+libheif-plugin-aomenc
+libheif-plugin-dav1d
+libheif-plugin-libde265
+libheif-plugin-x265
+libdav1d7
+libde265-0
+libx265-215
+libnuma1
+libaom3
+libavif16
+libgav1-1
+libabsl20240722
+librav1e0.7
+libsvtav1enc2
+libyuv0
+libimagequant0
+libopenjp2-7
+libcfitsio10t64
+libfftw3-double3

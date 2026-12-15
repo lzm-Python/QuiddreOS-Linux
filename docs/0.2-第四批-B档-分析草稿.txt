@@ -1,0 +1,70 @@
+Quiddre PC OS 0.2 第四批（B 档）分析草稿
+日期：2026-12-13
+底座：沿用 0.2.v3 rootfs（第三批图形栈剥离后 610 包）
+
+一、目标
+在第三批图形栈基础上，继续剥离系统守护进程、拼写/文字链、影像 heif/avif/av1
+编解码链及其牵连库；目的仍是剥离 Linux 自带组件向自研靠拢，不以压体积为目的。
+
+二、判定方法
+- dpkg status 反向 Depends/Recommends 反查
+- 全量 ELF（bin+lib）readelf -d 抓 DT_NEEDED 包间链接反查
+- 普通文件实体共享反查（目录条目不计）
+- 任务元包（task-* / live-task-*）不提供实体，其依赖不构成运行时断链，反查时忽略
+
+三、关键牵连决策
+
+1. glib 枢纽可随组删
+   全量 ELF 扫描：链 libglib2.0-0 的包全部落在本轮待删组（polkit/upower/avahi/
+   json-glib/gudev/enchant/python3-dbus/shared-mime-info），核心保留 CLI 与保留库
+   零 glib 链接。故 libglib2.0-0t64 / libglib2.0-data 随组删除。
+
+2. 解除两条上游牵连链
+   - xfsprogs（26 个 XFS 管理命令，live 根文件系统非 XFS）唯一把 python3-dbus
+     拽入保留集；判定非核心 CLI，连 xfsprogs、python3-dbus 一并删。
+   - hw-probe（单脚本硬件探测上报）依赖 upower、mesa-utils；判定非核心 CLI，
+     连 hw-probe、mesa-utils 一并删，解除 upower 链与 GL 演示程序残留。
+
+3. 保留项（牵连核心或兼容 Linux 软件）
+   - dbus / libdbus-1-3：live-config-systemd 依赖，系统消息总线保留。
+   - python3 本体：live-task-standard、python3-apt、python3-charset-normalizer
+     等依赖，保留；仅删 python3-dbus。
+   - libusb-1.0-0：usbutils（CLI 硬件工具）依赖，保留（usbmuxd 删）。
+   - libfribidi0：libnewt0.52 / whiptail（TUI）依赖，保留；bidiv 删但 fribidi 留。
+   - 通用图像库：libjpeg62-turbo、libpng16、libtiff6、libwebp7、libjbig0、
+     liblerc4、libdeflate0、libsharpyuv0 保留（兼容 Linux 软件）。
+   - systemd/dpkg 自带 polkit action 策略文件（/usr/share/polkit-1/actions）
+     属保留包实体，polkitd 守护进程虽删，策略文件保留不删。
+   - 牵连保留库：libjansson4（nftables）、libxml2（bind9-libs/libarchive/libllvm19）、
+     libsharpyuv0（libwebp7）、libjpeg62（libtiff6）等。
+
+四、分组（完整名单见 0.2-第四批-删除名单.txt，净删 70 包）
+- B1 守护/polkit/upower/avahi/json-glib/glib 牵连链（23 包）
+- B2 上游附加工具及独有依赖：hw-probe、mesa-utils、xfsprogs、python3-dbus、
+  shared-mime-info（5 包）
+- B3 拼写/文字/词典残留（22 包）
+- B4 影像 heif/avif/av1 编解码链（20 包）
+
+五、残留清理
+- 26 个 info 孤儿控制文件；13 条断链软链（含前批遗留 cups/bluez 软链）；
+  deb-systemd-helper-enabled 下 avahi/upower/polkit/xfs 残留条目
+- voikko 拼写插件残留 .so（libvoikko、enchant_voikko，第一批删包时漏删实体）
+- hunspell/enchant 词典数据与 hash、bash-completion 补全脚本、glib gschemas.compiled
+- /etc/xml/catalog 中两条 polkitd delegate 条目移除
+- ldconfig -r 重建 ld.so.cache（rc=0）
+
+六、静态校验结果
+- 删前 610 包 -> 删后 540 包
+- 4092 个 ELF 扫描，NEEDED 零新增缺失
+- 核心 CLI 全在位：bash/dash/apt/dpkg/sudo/passwd/login/nano/vi/ssh/mount/
+  umount/ip/wget/lynx/systemctl/udevadm/kmod/fdisk/lsblk/python3/perl
+- 包级断链、普通文件共享、ELF 链接三重零冲突
+
+七、v5 镜像信息
+- ISO：QuiddrePC-OS-0.2.v5.iso，1,150,156,800 字节，卷标 QUIDDRE_PC_OS
+  sha256 5995037495a65e9eb596928c7f5a281410864600308743322f7e5c19094d2618
+- squashfs：filesystem-0.2.v5.squashfs，414,695,424 字节
+  md5 8df5df4759328f039e4fe62174c46876
+  sha256 07a904f2bc75a95998fa09483b836d294f2c3dffc6cb8f1937ee3ca9e48f5735
+- ISO 内 squashfs md5 与独立件一致；isolinux.cfg prompt 0 / timeout 30
+- 实机启动验证待办
