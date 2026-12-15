@@ -160,6 +160,18 @@ live 解包内静态处理（chroot 无网络，不跑 apt remove）：
   `quiddre@quiddre-pc-os ~ >`，主机名 quiddre-pc-os，无 setlocale 警告，
   无图形库断链报错；横幅 Quiddre PC OS 0.1 · Origin
 
+0.2.v5（第 4 批 B 档：守护进程 / 拼写文字 / 影像编解码链）
+- 删前 610 包，删后 540 包，净删 70 包；4092 个 ELF 扫描，NEEDED 零新增缺失
+- 核心 CLI 全在位；包级断链、普通文件共享、ELF 链接三重零冲突
+- 关键决策：glib 经全量扫描确认无核心保留包链接，随组删；xfsprogs、hw-probe
+  判定非核心 CLI 一并删，解除对 python3-dbus / upower / mesa-utils 的牵连
+- 保留：dbus、python3 本体、libusb（usbutils）、libfribidi0（libnewt/whiptail）、
+  通用图像库、systemd/dpkg 自带 polkit 策略文件
+- v5 squashfs：filesystem-0.2.v5.squashfs，414,695,424 字节，
+  md5 8df5df4759328f039e4fe62174c46876，
+  sha256 07a904f2bc75a95998fa09483b836d294f2c3dffc6cb8f1937ee3ca9e48f5735
+- ISO 内 squashfs md5 与独立件一致；实机启动验证待办
+
 七、镜像信息
 
 0.2.v1（第 1 批）
@@ -192,17 +204,19 @@ Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
 ISO SHA256：7067e08cda00015f729ca27b48fb8fc13eac649d16e9f4dbefbd2f3dde8e60f1
 修复点：isolinux.cfg timeout 30（3 秒自动引导）；实机自动登录验证通过
 
-八、剩余计划（0.2 后续 · B 档）
-- 系统守护进程及其牵连库：polkitd、upower、avahi-daemon；
-  libpolkit-agent/gobject-1-0、libupower-glib3、libgudev-1.0-0、
-  libavahi-client/common/core/glib、libglib2.0-0t64/-data、libjson-glib-1.0-0。
-  命令行 live 基本不用，但 glib 系被 python3-dbus/shared-mime-info 牵连，
-  需连同守护进程去留一起决策后再清。
-- 拼写/文字残留：enchant-2、libenchant-2-2、hunspell、libhunspell-1.7-0、
-  hspell、opencc、libopencc1.1、swath/-data、konwert/-filters、nkf。
-- 影像链残留：libheif1、libheif-plugin-aomenc/-dav1d/-libde265/-x265；
-  通用图像库 libjpeg62-turbo、libpng16、libtiff6、libwebp7、libsharpyuv0、
-  libdeflate0、liblerc4、libjbig0、libdav1d7（兼容 Linux 软件，可留）。
-- python3 去留：静态核对 live-config / 系统脚本 / xfsprogs(python3-dbus)
-  依赖后定。
+0.2.v5（第 4 批 B 档：守护进程 / 拼写文字 / 影像编解码链）
+文件名：QuiddrePC-OS-0.2.v5.iso
+大小：1.07G（1,150,156,800 字节）
+squashfs：414,695,424 字节
+Volume ID：QUIDDRE_PC_OS；BIOS + UEFI 双引导
+ISO SHA256：5995037495a65e9eb596928c7f5a281410864600308743322f7e5c19094d2618
+squashfs SHA256：07a904f2bc75a95998fa09483b836d294f2c3dffc6cb8f1937ee3ca9e48f5735
+
+八、剩余计划（0.2 后续）
+- 第四批 B 档已完成：守护进程/polkit/upower/avahi/json-glib/glib 牵连链、
+  拼写/文字链、heif/avif/av1 影像编解码链、xfsprogs/hw-probe/python3-dbus/
+  shared-mime-info/mesa-utils（详见 0.2-第四批-删除名单.txt 与分析草稿）。
+- 语言任务元包与本地化数据：task-* 各语言包、live-task-localisation、
+  manpages 多语言、debian-reference/maint-guide 多语言、fortunes 等，单列一批。
 - 重建精简 initramfs；实机完整启动验证。
+- python3 本体去留：本轮保留（live-task-standard / python3-apt 依赖），后续再评估。
