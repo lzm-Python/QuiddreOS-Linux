@@ -1,0 +1,51 @@
+Quiddre PC OS 0.2 v6 —— 可执行位回归修复
+日期：2026-12-15
+适用：0.2.v1 ~ v5 均受影响（重命名步骤引入），v6 已修
+
+一、现象
+实机启动 0.2.v5，在提示符下执行：
+  quiddre help
+  -bash: /usr/local/bin/quiddre: Permission denied
+
+二、根因
+2026-12-12 18:31 的“改名 Quiddre OS → Quiddre PC OS”步骤里，两个命令脚本是
+以重写方式生成（python 写入），新文件继承默认 0644，丢失了原有的 +x：
+  /usr/local/bin/quiddre   644 -> 应为 755
+  /usr/local/bin/qinfo     644 -> 应为 755
+即 quiddre 与 qinfo 两条主命令自 0.2.v1 起都是不可执行的；因前几轮实机验证
+只看引导、主机名、横幅与 locale，未实际调用命令，所以一直未暴露。
+
+三、排查范围
+对镜像内 /usr/local/bin、/usr/bin、/usr/sbin、/bin、/sbin 逐文件扫描：凡属
+普通文件且缺 u+x 的，读首 4 字节判定 ELF（7f454c46）或脚本（#!）。
+结果：全系统只有上述 2 个文件异常，其余无同类问题。
+
+四、修复
+chmod 755 /usr/local/bin/quiddre /usr/local/bin/qinfo
+重打 squashfs + ISO，rootfs 内容除这两个权限位外与 v5 完全一致。
+
+五、v6 镜像信息
+文件名：QuiddrePC-OS-0.2.v6.iso
+大小：1,150,156,800 字节（与 v5 同尺寸，仅权限位变化）
+  ISO SHA256   130e719a358267a308e532e08b61fb14634fa902de6d7b5f011f0047e0e7ab44
+squashfs：filesystem-0.2.v6.squashfs，414,695,424 字节
+  md5    c0fe65427e4866c5ca9edf62980018b2
+  sha256 9a5ce49ffe2787a563f19aeb786785b1aa6ef9566c547dca53942dcf04dfc367
+卷标 QUIDDRE_PC_OS，BIOS + UEFI 双引导，isolinux prompt 0 / timeout 30
+ISO 内 squashfs md5 与独立件一致
+
+六、验证
+- 本机下载后 SHA256 比对一致
+- 镜像内 /usr/local/bin/quiddre、qinfo 均为 rwxr-xr-x
+- 实机（无盘新建虚拟机，直接从 v6 ISO 引导）：自动登录
+  quiddre-pc-os login: quiddre (automatic login)，内核 6.12.117+deb13-amd64，
+  横幅 Quiddre PC OS 0.1 · Origin，提示符 quiddre@quiddre-pc-os ~ >，
+  无 setlocale 警告、无断链报错，引导 3 秒自动进 live
+- 命令级功能（quiddre help / qinfo）本次以镜像内权限位为凭，未在客户机内实际
+  敲入：当前环境向客户机注入键盘输入不可用（VMware Tools 未装，guest 通道、
+  vmrun captureScreen 均被拒）；窗口已保留，可人工敲 quiddre help 复核
+
+七、教训（后续批次遵守）
+凡在 rootfs 内用脚本重写已有可执行文件，必须显式保留权限位
+（写临时文件 + chmod --reference，或写完 chmod 755），并在静态校验里增加
+一条“关键命令可执行位”检查：quiddre、qinfo 为 0755。
