@@ -1,5 +1,5 @@
 #!/bin/bash
-# Quiddre PC OS 0.1 · Origin · main command
+# Quiddre VEK OS 0.2 · Vertex · main command
 
 B=$'\033[38;5;39m'
 C=$'\033[38;5;45m'
@@ -11,30 +11,28 @@ case "$1" in
     exec qinfo
     ;;
   version|-v|--version)
-    echo "Quiddre PC OS 0.1 (Origin)  ·  Linux 6.12 amd64"
+    echo "Quiddre VEK OS 0.2 (Vertex)  ·  Linux 6.12 amd64"
     ;;
   install)
-    echo
-    echo "  Install to disk: reboot, pick Install in the boot menu, follow the partitioner."
-    echo "  Or run: sudo debian-installer-launcher"
-    echo
+    exec qinstall "${@:2}"
     ;;
   tools)
     echo
     echo "  Ready: bash  ls  cd  cp  mv  nano  less  grep  awk  sed"
     echo "         apt  dpkg  systemctl  ip  ping  curl  ssh  tar  gzip"
-    echo "         fdisk  lsblk  mount  df  free  top"
+    echo "         fdisk  sfdisk  lsblk  mount  df  free  top"
+    echo "         grub-install  update-grub  rsync"
     echo
     echo "  More: sudo apt update && sudo apt install <package>"
     echo
     ;;
   help|-h|--help)
     echo
-    printf '  %sQuiddre PC OS 0.1 · Origin%s\n\n' "$C" "$N"
+    printf '  %sQuiddre VEK OS 0.2 · Vertex%s\n\n' "$C" "$N"
     printf '  %squiddre info%s      system info (same as qinfo)\n' "$B" "$N"
     printf '  %squiddre version%s   version\n' "$B" "$N"
-    printf '  %squiddre tools%s     installed tools\n' "$B" "$N"
     printf '  %squiddre install%s   install to disk\n' "$B" "$N"
+    printf '  %squiddre tools%s     installed tools\n' "$B" "$N"
     printf '  %squiddre help%s      this help\n\n' "$B" "$N"
     printf '  %scommon%s  ls  cd  nano  apt  systemctl  ip  df\n\n' "$G" "$N"
     ;;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Quiddre PC OS 0.1 · Origin
+# Quiddre VEK OS 0.2 · Vertex
 # system info
 
 B=$'\033[38;5;39m'
@@ -23,7 +23,7 @@ IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 
 echo
 printf '%s%s%s\n' "$D" "$L0" "$N"
-printf '%s%s%s  %sOS%s      Quiddre PC OS 0.1 (Origin)\n' "$D" "$L1" "$N" "$B" "$N"
+printf '%s%s%s  %sOS%s      Quiddre VEK OS 0.2 (Vertex)\n' "$D" "$L1" "$N" "$B" "$N"
 printf '%s%s%s  %sKernel%s  %s\n' "$D" "$L2" "$N" "$B" "$N" "$(uname -r)"
 printf '%s%s%s  %sUptime%s  %s\n' "$D" "$L3" "$N" "$B" "$N" "$UP"
 printf '%s%s%s  %sShell%s   %s\n' "$D" "$L4" "$N" "$B" "$N" "${SHELL##*/}"

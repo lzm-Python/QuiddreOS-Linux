@@ -1,0 +1,132 @@
+#!/bin/bash
+# qinstall - Quiddre VEK OS 0.2 (Vertex) install to disk
+# Usage: sudo qinstall [--disk /dev/sdX] [--yes]
+set -u
+export LANG=C.UTF-8
+export DEBIAN_FRONTEND=noninteractive
+
+R=$'\e[0m'; B=$'\e[38;5;39m'; C=$'\e[38;5;45m'; Y=$'\e[38;5;214m'; E=$'\e[38;5;203m'; G=$'\e[38;5;244m'
+say() { echo "  ${C}::${R} $*"; }
+die() { echo "  ${E}!!${R} $*"; exit 1; }
+
+[ "$(id -u)" = "0" ] || die "run as root: sudo qinstall"
+
+DISK=""; YES=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --disk) DISK="${2:-}"; shift 2 ;;
+    --yes|-y) YES=1; shift ;;
+    -h|--help) sed -n '2,3p' "$0" | sed 's/^# //'; exit 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+done
+
+echo
+echo "  ${B}Quiddre VEK OS 0.2 · Vertex${R}  ${G}install to disk${R}"
+echo
+echo "  ${G}disks:${R}"
+lsblk -dno NAME,SIZE,MODEL 2>/dev/null | grep -v loop | sed 's/^/    \/dev\//'
+echo
+
+if [ -z "$DISK" ]; then
+  printf "  target disk (e.g. /dev/sda): "; read -r DISK
+fi
+[ -b "$DISK" ] || die "not a block device: $DISK"
+
+ROOTSRC=$(findmnt -no SOURCE / 2>/dev/null || true)
+ROOTDISK=""
+if [ -n "$ROOTSRC" ]; then
+  PK=$(lsblk -no PKNAME "$ROOTSRC" 2>/dev/null | head -1)
+  [ -n "$PK" ] && ROOTDISK="/dev/$PK" || ROOTDISK="$ROOTSRC"
+fi
+if [ "$DISK" = "$ROOTDISK" ]; then die "that is the live boot medium, pick another disk"; fi
+
+SIZE=$(lsblk -dno SIZE "$DISK" | tr -d ' ')
+[ -n "$SIZE" ] && say "target: $DISK  ($SIZE)"
+
+echo
+echo "  ${Y}EVERYTHING ON $DISK WILL BE ERASED.${R}"
+if [ "$YES" = "0" ]; then
+  printf "  type ERASE to continue: "; read -r OK
+  [ "$OK" = "ERASE" ] || { echo "  aborted."; exit 1; }
+fi
+
+case "$DISK" in
+  *[0-9]) P="${DISK}p" ;;
+  *) P="$DISK" ;;
+esac
+P1="${P}1"; P2="${P}2"
+
+say "writing GPT (BIOS boot + root)"
+wipefs -a "$DISK" >/dev/null 2>&1 || true
+sfdisk --quiet "$DISK" <<EOF
+label: gpt
+start=2048, size=2048, type=21686148-6449-6E6F-744E-656564454649, name="BIOS boot"
+start=4096, size=+, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="QuiddreVEK"
+EOF
+partprobe "$DISK" >/dev/null 2>&1 || true
+sleep 1
+[ -b "$P2" ] || die "partition $P2 did not appear"
+
+say "formatting $P2 (ext4)"
+mkfs.ext4 -q -F -L QUIDDRE "$P2" || die "mkfs failed"
+
+mkdir -p /target
+mount "$P2" /target || die "mount failed"
+
+say "copying system (this takes a few minutes)"
+rsync -aHAX --numeric-ids \
+  --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' \
+  --exclude='/tmp/*' --exclude='/mnt/*' --exclude='/media/*' --exclude='/target' \
+  --exclude='/lost+found' --exclude='/var/cache/apt/archives/*.deb' \
+  --exclude='/var/lib/apt/lists/*' --exclude='/tmp/dl' \
+  / /target/ || [ $? -eq 24 ] || die "rsync failed"
+
+UUID=$(blkid -s UUID -o value "$P2")
+[ -n "$UUID" ] || die "cannot read uuid of $P2"
+printf 'UUID=%s / ext4 defaults,noatime,errors=remount-ro 0 1\n' "$UUID" > /target/etc/fstab
+say "fstab  UUID=$UUID"
+
+echo "quiddre-vek" > /target/etc/hostname
+if [ -f /target/etc/hosts ]; then
+  grep -q "quiddre-vek" /target/etc/hosts || printf '127.0.1.1\tquiddre-vek\n' >> /target/etc/hosts
+fi
+ln -sf /usr/share/zoneinfo/Asia/Shanghai /target/etc/localtime 2>/dev/null || true
+echo "Asia/Shanghai" > /target/etc/timezone 2>/dev/null || true
+
+[ -d /target/etc/default ] || mkdir -p /target/etc/default
+if [ ! -f /target/etc/default/grub ]; then
+  cat > /target/etc/default/grub <<'EOF'
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=3
+GRUB_DISTRIBUTOR="Quiddre VEK OS"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_CMDLINE_LINUX=""
+GRUB_TERMINAL=console
+GRUB_DISABLE_OS_PROBER=true
+EOF
+  say "wrote /etc/default/grub"
+fi
+
+printf 'deb http://mirrors.tuna.tsinghua.edu.cn/debian trixie main non-free-firmware\n' > /target/etc/apt/sources.list
+
+mkdir -p /target/dev /target/dev/pts /target/proc /target/sys /target/run
+for d in dev dev/pts proc sys run; do
+  mount --bind "/$d" "/target/$d" 2>/dev/null || true
+done
+
+say "installing bootloader to $DISK"
+chroot /target grub-install --target=i386-pc --recheck --boot-directory=/boot "$DISK" 2>&1 | sed 's/^/     /' || die "grub-install failed"
+chroot /target update-grub 2>&1 | sed 's/^/     /' || die "update-grub failed"
+[ -f /target/boot/grub/grub.cfg ] || die "no grub.cfg produced"
+
+for d in run sys proc dev/pts dev; do umount "/target/$d" 2>/dev/null || true; done
+sync
+umount /target 2>/dev/null || true
+
+echo
+echo "  ${B}done.${R}  Quiddre VEK OS 0.2 installed on $DISK"
+echo "  ${G}remove the ISO / eject the medium, then reboot${R}"
+echo "  ${G}auto-login stays on; to disable:${R}"
+echo "  ${G}  sudo rm /etc/systemd/system/getty@tty1.service.d/autologin.conf${R}"
+echo

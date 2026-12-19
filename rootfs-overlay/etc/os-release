@@ -1,8 +1,8 @@
-PRETTY_NAME="Quiddre PC OS 0.1 (Origin)"
-NAME="Quiddre PC OS"
-VERSION_ID="0.1"
-VERSION="0.1 (Origin)"
-VERSION_CODENAME=origin
+PRETTY_NAME="Quiddre VEK OS 0.2 (Vertex)"
+NAME="Quiddre VEK OS"
+VERSION_ID="0.2"
+VERSION="0.2 (Vertex)"
+VERSION_CODENAME=vertex
 ID=quiddre
 ID_LIKE=debian
 HOME_URL="https://quiddre.os"

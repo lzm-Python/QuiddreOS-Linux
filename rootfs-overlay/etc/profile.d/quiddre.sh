@@ -1,4 +1,4 @@
-# Quiddre PC OS shell 环境
+# Quiddre VEK OS shell 环境
 [ -n "$PS1" ] || return 0
 
 PS1='\[\e[38;5;39m\]quiddre\[\e[38;5;244m\]@\[\e[38;5;45m\]\h\[\e[0m\] \[\e[38;5;111m\]\w\[\e[0m\] \[\e[38;5;39m\]>\[\e[0m\] '
